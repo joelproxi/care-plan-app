@@ -10,7 +10,31 @@
     "db:migrate": "turbo run migrate",
     "db:makemi": "turbo run makemi",
     "db:createadmin": "turbo run createadmin",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "pnpm -r lint",
+    "format": "pnpm -r format"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "prettier --write"
+    ],
+    "*.{py}": [
+      "ruff check --fix",
+      "ruff format",
+      "mypy"
+    ],
+    "*.{json}": [
+      "prettier --write"
+    ],
+    "*.{yaml,yml}": [
+      "prettier --write"
+    ],
+    "*.{md,mdx}": [
+      "prettier --write"
+    ],
+    "*.{html,css,scss,less}": [
+      "prettier --write"
+    ]
   },
   "keywords": [],
   "author": "",
@@ -20,7 +44,12 @@
   "devDependencies": {
     "@commitlint/cli": "^20.5.0",
     "@commitlint/config-conventional": "^20.5.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
     "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.2",
+    "semantic-release": "^25.0.3",
     "turbo": "^2.9.5"
   }
 }
