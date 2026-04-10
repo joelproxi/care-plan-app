@@ -18,12 +18,12 @@
     "*.{js,jsx,ts,tsx}": [
       "prettier --write"
     ],
-    "*.{py}": [
+    "*.py": [
       "ruff check --fix",
       "ruff format",
       "mypy"
     ],
-    "*.{json}": [
+    "*.json": [
       "prettier --write"
     ],
     "*.{yaml,yml}": [
