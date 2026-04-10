@@ -1,0 +1,22 @@
+# Node
+node_modules
+.pnpm-store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Env
+.env
+
+# Build
+dist/
+build/
+
+# Expo
+.expo
+.expo-shared
+
+# Mac
+.DS_Store

@@ -1,0 +1,26 @@
+{
+  "name": "care-plan-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "db:migrate": "turbo run migrate",
+    "db:makemi": "turbo run makemi",
+    "db:createadmin": "turbo run createadmin",
+    "prepare": "husky"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@11.0.0-dev.1005",
+  "type": "module",
+  "devDependencies": {
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "husky": "^9.1.7",
+    "turbo": "^2.9.5"
+  }
+}
