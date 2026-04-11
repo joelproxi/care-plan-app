@@ -101,6 +101,8 @@ class AppointmentActionView(APIView):
             start_time_str=serializer.validated_data["start_time"],
             notes=serializer.validated_data["notes"],
             target_staff=staff,
+            payment_method=serializer.validated_data.get("payment_method"),
+            payment_phone=serializer.validated_data.get("payment_phone"),
         )
 
         return SuccessResponse(
