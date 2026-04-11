@@ -19,9 +19,9 @@
       "prettier --write"
     ],
     "*.py": [
-      "ruff check --fix",
-      "ruff format",
-      "mypy"
+      "ruff check --fix --force-exclude",
+      "ruff format --force-exclude",
+      "uv run --directory apps/backend mypy"
     ],
     "*.json": [
       "prettier --write"

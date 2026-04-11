@@ -20,3 +20,8 @@ build/
 
 # Mac
 .DS_Store
+
+# IDE
+.vscode/
+.idea/
+
