@@ -1,9 +1,9 @@
 import pytest
-
-from accounts.models import ProfessionalProfile, ProfessionalType, User
-from core.enums import ErrorCode
 from core.exceptions import AppAPIException
-from salons.services import add_staff_to_salon, create_salon
+from core.enums import ErrorCode
+from accounts.models import User, ProfessionalProfile, ProfessionalType
+from salons.models import Salon, SalonStaff
+from salons.services import create_salon, add_staff_to_salon
 
 
 @pytest.fixture
@@ -21,42 +21,43 @@ def staff_profile(db):
 @pytest.mark.django_db
 class TestSalonServices:
 
-    def test_create_salon_service_success(self, owner_profile):
-        """Le service crée correctement le salon si l'owner est SALON_OWNER."""
-        salon = create_salon(
-            owner=owner_profile, 
-            name="Service Salon", 
-            address="123 rue de Paris"
-        )
-        assert salon.id is not None
-        assert salon.name == "Service Salon"
-        assert salon.owner == owner_profile
-
-    def test_create_salon_service_permission_denied(self, staff_profile):
-        """Un profil STAFF ne peut pas créer un salon, l'API renvoie PERMISSION_DENIED."""
-        with pytest.raises(AppAPIException) as excinfo:
-            create_salon(
-                owner=staff_profile, 
-                name="Staff Salon", 
-                address="123 rue de Paris"
-            )
-        assert excinfo.value.code == ErrorCode.PERMISSION_DENIED
-
-    def test_add_staff_to_salon_success(self, owner_profile, staff_profile):
-        """Associe correctement un STAFF à un Salon existant."""
-        salon = create_salon(owner=owner_profile, name="Test", address="Test")
-        staff_rel = add_staff_to_salon(salon, staff_profile)
+    @pytest.mark.parametrize("profile_fixture, expected_error", [
+        ("owner_profile", None),
+        ("staff_profile", ErrorCode.PERMISSION_DENIED),
+    ], ids=["success_salon_owner", "error_staff_permission"])
+    def test_create_salon_service(self, request, profile_fixture, expected_error):
+        """Test la logique de création d'un salon via la couche Service."""
+        profile = request.getfixturevalue(profile_fixture)
         
-        assert staff_rel.id is not None
-        assert staff_rel.staff == staff_profile
+        if expected_error:
+            with pytest.raises(AppAPIException) as excinfo:
+                create_salon(owner=profile, name="Test", address="123 rue")
+            assert excinfo.value.code == expected_error
+        else:
+            salon = create_salon(owner=profile, name="Test", address="123 rue")
+            assert salon.id is not None
+            assert salon.owner == profile
 
-    def test_add_staff_already_in_salon(self, owner_profile, staff_profile):
-        """Bloque l'ajout si le STAFF est déjà présent dans le Salon."""
-        salon = create_salon(owner=owner_profile, name="Test", address="Test")
-        add_staff_to_salon(salon, staff_profile)
+
+    @pytest.mark.parametrize("profile_fixture, already_exists, expected_error", [
+        ("staff_profile", False, None),  # Ajout normal d'un Staff
+        ("staff_profile", True, ErrorCode.VALIDATION_ERROR), # Staff déjà présent
+        ("owner_profile", False, ErrorCode.VALIDATION_ERROR), # Type incorrect
+    ], ids=["success_add", "error_already_exists", "error_wrong_type"])
+    def test_add_staff_to_salon_service(self, request, owner_profile, profile_fixture, already_exists, expected_error):
+        """Test l'ajout d'un membre à un salon avec la couche service."""
+        salon = create_salon(owner=owner_profile, name="Salon Base", address="Test")
+        profile = request.getfixturevalue(profile_fixture)
         
-        with pytest.raises(AppAPIException) as excinfo:
-            add_staff_to_salon(salon, staff_profile)
+        # Setup initial state for already_exists
+        if already_exists:
+            SalonStaff.objects.create(salon=salon, staff=profile)
             
-        assert excinfo.value.code == ErrorCode.VALIDATION_ERROR
-        assert "déjà rattaché" in excinfo.value.message
+        if expected_error:
+            with pytest.raises(AppAPIException) as excinfo:
+                add_staff_to_salon(salon, profile)
+            assert excinfo.value.code == expected_error
+        else:
+            staff_rel = add_staff_to_salon(salon, profile)
+            assert staff_rel.id is not None
+            assert staff_rel.staff == profile

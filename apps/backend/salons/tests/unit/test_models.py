@@ -1,8 +1,7 @@
 import pytest
 from django.core.exceptions import ValidationError
-
-from accounts.models import ProfessionalProfile, ProfessionalType, User
-from salons.models import Salon, SalonPhoto, SalonStaff
+from accounts.models import User, ProfessionalProfile, ProfessionalType
+from salons.models import Salon, SalonStaff, SalonPhoto
 
 
 @pytest.fixture
@@ -27,54 +26,60 @@ def salon(db, owner_profile):
 
 
 @pytest.mark.django_db
-class TestSalonModel:
+class TestSalonModelValidations:
 
-    def test_create_salon_with_valid_owner(self, salon):
-        """Un salon créé avec un owner de type SALON_OWNER doit réussir."""
-        assert salon.id is not None
-        assert salon.name == "Beauty Salon"
-
-    def test_create_salon_with_invalid_owner(self, staff_profile):
-        """Un salon ayant pour owner un profil STAFF doit lever une ValidationError."""
-        salon = Salon(
-            name="Invalid Salon",
-            owner=staff_profile,
-            address="123 Rue de la Paix"
-        )
-        with pytest.raises(ValidationError) as excinfo:
+    @pytest.mark.parametrize("profile_fixture, should_raise", [
+        ("owner_profile", False),  # SALON_OWNER: OK
+        ("staff_profile", True),   # STAFF: Erreur
+    ], ids=["valid_owner", "invalid_owner"])
+    def test_salon_owner_type_constraint(self, request, profile_fixture, should_raise):
+        """Vérifie qu'on ne peut assigner qu'un profil SALON_OWNER à un Salon."""
+        profile = request.getfixturevalue(profile_fixture)
+        salon = Salon(name="Test Salon", owner=profile, address="Adress")
+        
+        if should_raise:
+            with pytest.raises(ValidationError) as excinfo:
+                salon.save()
+            assert "owner" in excinfo.value.message_dict
+        else:
             salon.save()
-        assert "owner" in excinfo.value.message_dict
+            assert salon.id is not None
 
 
 @pytest.mark.django_db
-class TestSalonStaffModel:
+class TestSalonStaffValidations:
 
-    def test_create_salon_staff_valid(self, salon, staff_profile):
-        """Un profil STAFF peut être ajouté à un salon."""
-        staff = SalonStaff.objects.create(salon=salon, staff=staff_profile)
-        assert staff.id is not None
-        assert staff.is_active is True
-
-    def test_create_salon_staff_invalid(self, salon, owner_profile):
-        """Un profil SALON_OWNER ajouté comme staff doit lever une ValidationError."""
-        staff = SalonStaff(salon=salon, staff=owner_profile)
-        with pytest.raises(ValidationError) as excinfo:
-            staff.save()
-        assert "staff" in excinfo.value.message_dict
+    @pytest.mark.parametrize("profile_fixture, should_raise", [
+        ("staff_profile", False),  # STAFF: OK
+        ("owner_profile", True),   # SALON_OWNER: Erreur
+    ], ids=["valid_staff", "invalid_staff"])
+    def test_salon_staff_type_constraint(self, salon, request, profile_fixture, should_raise):
+        """Vérifie qu'un ajout au staff n'accepte que des profils de type STAFF."""
+        profile = request.getfixturevalue(profile_fixture)
+        staff_rel = SalonStaff(salon=salon, staff=profile)
+        
+        if should_raise:
+            with pytest.raises(ValidationError) as excinfo:
+                staff_rel.save()
+            assert "staff" in excinfo.value.message_dict
+        else:
+            staff_rel.save()
+            assert staff_rel.id is not None
 
 
 @pytest.mark.django_db
-class TestSalonPhotoModel:
+class TestSalonPhotoValidations:
 
-    def test_only_one_cover_photo(self, salon):
-        """Si on met une photo en cover, l'ancienne cover doit être désactivée."""
-        # Note: In actual project, images files need to be mocked or handled. 
-        # Here we just test logic.
-        photo1 = SalonPhoto.objects.create(salon=salon, image="test1.jpg", is_cover=True)
-        assert photo1.is_cover is True
-
-        photo2 = SalonPhoto.objects.create(salon=salon, image="test2.jpg", is_cover=True)
+    @pytest.mark.parametrize("first_is_cover, second_is_cover, expected_first_state", [
+        (True, True, False),   # La 2e devient cover → la 1ere perd le statut
+        (True, False, True),   # La 2e n'est pas cover → la 1ere garde le statut
+        (False, True, False),  # La 1ere n'était pas cover
+    ], ids=["switch_cover", "keep_cover", "new_cover"])
+    def test_cover_photo_exclusivity(self, salon, first_is_cover, second_is_cover, expected_first_state):
+        """Test la logique de remplacement exclusif de la photo de couverture."""
+        photo1 = SalonPhoto.objects.create(salon=salon, image="test1.jpg", is_cover=first_is_cover)
+        photo2 = SalonPhoto.objects.create(salon=salon, image="test2.jpg", is_cover=second_is_cover)
         
         photo1.refresh_from_db()
-        assert photo1.is_cover is False
-        assert photo2.is_cover is True
+        assert photo1.is_cover is expected_first_state
+        assert photo2.is_cover is second_is_cover
