@@ -1,12 +1,25 @@
 from django.contrib import admin
-from .models import User, OTPCode
+from .models import User, OTPCode, ClientProfile, ProfessionalProfile
+
+
+class ClientProfileInline(admin.StackedInline):
+    model = ClientProfile
+    can_delete = False
+
+
+class ProfessionalProfileInline(admin.StackedInline):
+    model = ProfessionalProfile
+    can_delete = False
+
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('phone_number', 'first_name', 'last_name', 'role', 'is_verified', 'created_at')
+    list_display = ('phone_number', 'first_name', 'last_name', 'is_verified', 'created_at')
     search_fields = ('phone_number', 'first_name', 'last_name')
-    list_filter = ('role', 'is_verified')
+    list_filter = ('is_verified',)
     ordering = ('-created_at',)
+    inlines = [ClientProfileInline, ProfessionalProfileInline]
+
 
 @admin.register(OTPCode)
 class OTPCodeAdmin(admin.ModelAdmin):

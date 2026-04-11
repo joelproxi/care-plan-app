@@ -27,6 +27,10 @@ DEBUG = True
 
 ALLOWED_HOSTS: list[str] = []
 
+# API Security Config
+API_KEY = "care-plan-secret-key-2026" # Should be in .env in production
+ALLOWED_APP_ORIGINS = ["CLIENT_APP", "STAFF_APP"]
+
 AUTH_USER_MODEL: str = "accounts.User"
 # Application definition
 
@@ -45,6 +49,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.APISecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

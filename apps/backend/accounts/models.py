@@ -13,36 +13,28 @@ from django.db.models import (
 from core.models import BaseModel
 
 
-class UserRole(models.TextChoices):
-    CLIENT = "CLIENT", "Client"
-    SALON_OWNER = "SALON_OWNER", "Propriétaire de Salon"
-    BARBER = "BARBER", "Coiffeur/Employé"
-    ADMIN = "ADMIN", "Administrateur"
-
-
 class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     """
-    Custom user with authentification by phone number.
-    A user can be both CLIENT and SALON_OWNER.
+    Custom user with authentication by phone number.
+    A single phone number = a single identity.
+    Profiles (ClientProfile, ProfessionalProfile) determine what the user can do.
     """
 
     phone_number: CharField = models.CharField(max_length=20)
     email: EmailField = models.EmailField(blank=True, null=True)
     first_name: CharField = models.CharField(max_length=100)
     last_name: CharField = models.CharField(max_length=100)
-    role: CharField = models.CharField(
-        max_length=20, choices=UserRole.choices, default=UserRole.CLIENT
-    )
+
     avatar: ImageField = models.ImageField(upload_to="avatars/", blank=True, null=True)
     city: CharField = models.CharField(
         max_length=50, blank=True, default="Douala"
-    )  # Ville par défaut
+    )
     country: CharField = models.CharField(max_length=50, blank=True, default="Cameroon")
-    is_verified: BooleanField = models.BooleanField(default=False)  # Vérif OTP
+    is_verified: BooleanField = models.BooleanField(default=False)
     is_staff: BooleanField = models.BooleanField(default=False)
     fcm_token: CharField = models.CharField(
         max_length=255, blank=True, null=True
-    )  # Push notifications
+    )
 
     USERNAME_FIELD = "phone_number"
     REQUIRED_FIELDS = ["first_name", "last_name"]
@@ -72,3 +64,32 @@ class OTPCode(BaseModel):
             models.Index(fields=["code"], name="idx_otp_code"),
             models.Index(fields=["expires_at"], name="idx_otp_expires_at"),
         ]
+
+
+class ClientProfile(BaseModel):
+    """Profile for users of the Client app (booking haircuts, etc.)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="client_profile")
+
+    class Meta:
+        db_table = "client_profiles"
+        verbose_name = "Profil Client"
+
+
+class ProfessionalType(models.TextChoices):
+    STAFF = "STAFF", "Employé/Coiffeur"
+    SALON_OWNER = "SALON_OWNER", "Propriétaire de Salon"
+
+
+class ProfessionalProfile(BaseModel):
+    """Profile for users of the Pro app (manage salon, work as staff, etc.)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="professional_profile")
+    type = models.CharField(
+        max_length=20, choices=ProfessionalType.choices, default=ProfessionalType.STAFF
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "professional_profiles"
+        verbose_name = "Profil Professionnel"

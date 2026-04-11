@@ -14,13 +14,13 @@ class AppAPIException(APIException):
         self,
         error_code: ErrorCode,
         message: str | None = None,
-        details: dict | None = None,
+        detail: dict | None = None,
         status_code: int = 400,
     ):
         self.status_code = status_code
         self.code = error_code
         self.message = message or error_code.default_message
-        self.details = details or {}
+        self.detail = detail or {}
 
 
 def custom_exception_handler(exc, context):
@@ -38,7 +38,7 @@ def custom_exception_handler(exc, context):
         if isinstance(exc, AppAPIException):
             error_code = exc.code
             message = exc.message
-            details = exc.details
+            details = exc.detail
         elif isinstance(exc, ValidationError):
             error_code = ErrorCode.VALIDATION_ERROR
             message = error_code.default_message

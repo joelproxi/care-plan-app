@@ -15,6 +15,11 @@ class ErrorCode(str, Enum):
     INVALID_OTP = "INVALID_OTP"
     EXPIRED_OTP = "EXPIRED_OTP"
     
+    # Security & API Protection
+    MISSING_API_KEY = "MISSING_API_KEY"
+    INVALID_API_KEY = "INVALID_API_KEY"
+    MISSING_APP_ORIGIN = "MISSING_APP_ORIGIN"
+    
     # Generic Errors
     AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"
     NOT_FOUND = "NOT_FOUND"
@@ -31,6 +36,9 @@ class ErrorCode(str, Enum):
             self.USER_NOT_FOUND: "Aucun utilisateur trouvé avec ces informations.",
             self.INVALID_OTP: "Le code OTP fourni est invalide ou déjà utilisé.",
             self.EXPIRED_OTP: "Ce code OTP a expiré.",
+            self.MISSING_API_KEY: "Clé API manquante dans les headers.",
+            self.INVALID_API_KEY: "Clé API invalide ou non autorisée.",
+            self.MISSING_APP_ORIGIN: "Origine de l'application (X-App-Origin) manquante.",
             self.AUTHENTICATION_FAILED: "Échec de l'authentification.",
             self.NOT_FOUND: "La ressource demandée est introuvable.",
             self.METHOD_NOT_ALLOWED: "La méthode n'est pas autorisée.",
