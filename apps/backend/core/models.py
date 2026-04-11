@@ -1,10 +1,11 @@
-from django.db import models
-from django.db.models import DateTimeField, UUIDField, BooleanField
 import uuid
+
+from django.db import models
+from django.db.models import BooleanField, DateTimeField, UUIDField
 
 
 class BaseModel(models.Model):
-    id: UUIDField = UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id: UUIDField = UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     created_at: DateTimeField = DateTimeField(auto_now_add=True)
     updated_at: DateTimeField = DateTimeField(auto_now=True)
     is_active: BooleanField = BooleanField(default=True)

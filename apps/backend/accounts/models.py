@@ -1,12 +1,9 @@
-from django.contrib.auth.models import UserManager
-from django.db.models import BooleanField
-from django.db.models import ImageField
-from django.db.models import EmailField
-from core.models import BaseModel
-from django.contrib.auth.models import PermissionsMixin
 from django.contrib.auth.base_user import AbstractBaseUser
+from django.contrib.auth.models import PermissionsMixin, UserManager
 from django.db import models
-from django.db.models import CharField
+from django.db.models import BooleanField, CharField, EmailField, ImageField
+
+from core.models import BaseModel
 
 
 class UserRole(models.TextChoices):
@@ -22,7 +19,7 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     A user can be both CLIENT and SALON_OWNER.
     """
 
-    phone_number: CharField = models.CharField(max_length=20, unique=True, db_index=True)
+    phone_number: CharField = models.CharField(max_length=20)
     email: EmailField = models.EmailField(blank=True, null=True)
     first_name: CharField = models.CharField(max_length=100)
     last_name: CharField = models.CharField(max_length=100)
@@ -48,3 +45,7 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     class Meta:
         db_table = "users"
         verbose_name = "Utilisateur"
+        constraints = [
+            models.UniqueConstraint(fields=["phone_number"], name="unique_user_phone_number")
+        ]
+        indexes = [models.Index(fields=["phone_number"], name="idx_user_phone_number")]
