@@ -14,6 +14,29 @@ jobs:
       run:
         working-directory: apps/backend
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: "care_plan_test_db"
+          POSTGRES_USER: "dev"
+          POSTGRES_PASSWORD: "devpassword"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: "localhost"
+      DB_PORT: "5432"
+      DB_ENGINE: "django.db.backends.postgresql"
+      POSTGRES_DB: "care_plan_test_db"
+      POSTGRES_USER: "dev"
+      POSTGRES_PASSWORD: "devpassword"
+
     steps:
       - uses: actions/checkout@v4
 
