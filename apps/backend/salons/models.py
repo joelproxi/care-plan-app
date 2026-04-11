@@ -1,9 +1,14 @@
-from django.db.models import DecimalField
-from django.db.models import ForeignKey
-from django.db.models import TextField
-from django.db.models import CharField
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import (
+    BooleanField,
+    CharField,
+    DateTimeField,
+    DecimalField,
+    ForeignKey,
+    ImageField,
+    TextField,
+)
 
 from accounts.models import ProfessionalProfile, ProfessionalType
 from core.models import BaseModel
@@ -55,15 +60,15 @@ class SalonStaff(BaseModel):
     Association entre un Employé (STAFF) et un Salon.
     Un employé peut travailler dans plusieurs salons.
     """
-    salon = models.ForeignKey(
+    salon: ForeignKey = models.ForeignKey(
         Salon, on_delete=models.CASCADE, related_name="staff_members"
     )
-    staff = models.ForeignKey(
+    staff: ForeignKey = models.ForeignKey(
         ProfessionalProfile, on_delete=models.CASCADE, related_name="employments"
     )
     
-    is_active = models.BooleanField(default=True, verbose_name="Employé actif")
-    joined_at = models.DateTimeField(auto_now_add=True)
+    is_active: BooleanField = models.BooleanField(default=True, verbose_name="Employé actif")
+    joined_at: DateTimeField = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "salon_staff"
@@ -83,11 +88,11 @@ class SalonStaff(BaseModel):
 
 
 class SalonPhoto(BaseModel):
-    salon = models.ForeignKey(
+    salon: ForeignKey = models.ForeignKey(
         Salon, on_delete=models.CASCADE, related_name="photos"
     )
-    image = models.ImageField(upload_to="salons/photos/", verbose_name="Photo")
-    is_cover = models.BooleanField(default=False, verbose_name="Photo de couverture")
+    image: ImageField = models.ImageField(upload_to="salons/photos/", verbose_name="Photo")
+    is_cover: BooleanField = models.BooleanField(default=False, verbose_name="Photo de couverture")
 
     class Meta:
         db_table = "salon_photos"
