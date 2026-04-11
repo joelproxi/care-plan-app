@@ -27,7 +27,7 @@ DEBUG = True
 
 ALLOWED_HOSTS: list[str] = []
 
-
+AUTH_USER_MODEL: str = "accounts.User"
 # Application definition
 
 INSTALLED_APPS = [
@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "accounts",
+    "core",
 ]
 
 MIDDLEWARE = [
