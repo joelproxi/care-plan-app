@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "core",
     "salons",
     "services",
+    "bookings",
     "rest_framework",
     "rest_framework_simplejwt",
 ]
