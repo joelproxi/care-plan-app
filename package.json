@@ -21,7 +21,7 @@
     "*.py": [
       "ruff check --fix",
       "ruff format",
-      "mypy"
+      "uv run --directory apps/backend mypy"
     ],
     "*.json": [
       "prettier --write"
