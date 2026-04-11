@@ -6,16 +6,7 @@ from salons.models import Salon, SalonStaff
 from salons.services import create_salon, add_staff_to_salon
 
 
-@pytest.fixture
-def owner_profile(db):
-    user = User.objects.create(phone_number="+237600000001", first_name="Owner", last_name="Test")
-    return ProfessionalProfile.objects.create(user=user, type=ProfessionalType.SALON_OWNER)
 
-
-@pytest.fixture
-def staff_profile(db):
-    user = User.objects.create(phone_number="+237600000002", first_name="Staff", last_name="Test")
-    return ProfessionalProfile.objects.create(user=user, type=ProfessionalType.STAFF)
 
 
 @pytest.mark.django_db
