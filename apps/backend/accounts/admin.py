@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import User, OTPCode, ClientProfile, ProfessionalProfile
+
+from .models import ClientProfile, OTPCode, ProfessionalProfile, User
 
 
 class ClientProfileInline(admin.StackedInline):

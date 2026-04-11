@@ -1,5 +1,6 @@
 from django.urls import path
-from .views import AuthStartView, VerifyOTPView, TokenRefreshView, DebugLastOTPView
+
+from .views import AuthStartView, DebugLastOTPView, TokenRefreshView, VerifyOTPView
 
 urlpatterns = [
     path('start/', AuthStartView.as_view(), name='auth-start'),

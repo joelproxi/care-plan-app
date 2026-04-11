@@ -1,7 +1,9 @@
 import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
+
 from core.enums import ErrorCode
+
 
 @pytest.mark.django_db
 class TestSecurityMiddleware:

@@ -1,8 +1,9 @@
 import pytest
+
+from accounts.models import ClientProfile, OTPCode, ProfessionalProfile, User
 from accounts.services import start_auth, verify_otp_and_generate_tokens
-from accounts.models import User, ClientProfile, ProfessionalProfile, OTPCode
-from core.exceptions import AppAPIException
 from core.enums import ErrorCode
+from core.exceptions import AppAPIException
 
 
 @pytest.mark.django_db

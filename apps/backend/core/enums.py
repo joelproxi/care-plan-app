@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class SuccessMessage(str, Enum):
     OPERATION_SUCCESSFUL = "Opération réussie"
     USER_REGISTERED = "Utilisateur enregistré avec succès. Un code OTP a été envoyé."

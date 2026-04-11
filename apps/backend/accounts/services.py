@@ -1,11 +1,13 @@
 import random
 from datetime import timedelta
+
 from django.utils import timezone
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from core.enums import ErrorCode
 from core.exceptions import AppAPIException
-from .models import OTPCode, User, ClientProfile, ProfessionalProfile
+
+from .models import ClientProfile, OTPCode, ProfessionalProfile, User
 
 
 def generate_and_send_otp(user: User) -> OTPCode:
@@ -25,10 +27,10 @@ def generate_and_send_otp(user: User) -> OTPCode:
     )
 
     # Mock sending SMS (visible in server logs locally)
-    print(f"\n" + "=" * 50)
+    print("\n" + "=" * 50)
     print(f"SMS TO: {user.phone_number}")
     print(f"MESSAGE: Votre code de vérification est {code}")
-    print(f"=" * 50 + "\n")
+    print("=" * 50 + "\n")
 
     return otp
 
@@ -50,7 +52,10 @@ def start_auth(phone_number: str, app_origin: str, **kwargs) -> dict:
     except User.DoesNotExist:
         # New user: first_name and last_name are required
         if not first_name or not last_name:
-            raise AppAPIException(ErrorCode.VALIDATION_ERROR, message="Le prénom et le nom sont requis pour la première inscription.")
+            raise AppAPIException(
+                ErrorCode.VALIDATION_ERROR,
+                message="Le prénom et le nom sont requis pour la première inscription.",
+            )
 
         user = User(phone_number=phone_number, first_name=first_name, last_name=last_name)
         user.is_verified = False

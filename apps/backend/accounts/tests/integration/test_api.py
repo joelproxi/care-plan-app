@@ -1,7 +1,8 @@
 import pytest
 from django.urls import reverse
-from core.enums import SuccessMessage
+
 from accounts.models import OTPCode
+from core.enums import SuccessMessage
 
 
 @pytest.mark.django_db
@@ -33,7 +34,8 @@ class TestUnifiedAuthAPI:
         # First call: register
         api_client.post(url, new_user_data, format='json')
         # Second call: login
-        response = api_client.post(url, {"phone_number": new_user_data["phone_number"]}, format='json')
+        payload = {"phone_number": new_user_data["phone_number"]}
+        response = api_client.post(url, payload, format='json')
 
         assert response.status_code == 200
         assert response.data["data"]["is_new_user"] is False
@@ -45,7 +47,8 @@ class TestUnifiedAuthAPI:
         # Register as client
         api_client.post(url, new_user_data, format='json')
         # Register same number as pro
-        response = pro_api_client.post(url, {"phone_number": new_user_data["phone_number"]}, format='json')
+        payload = {"phone_number": new_user_data["phone_number"]}
+        response = pro_api_client.post(url, payload, format='json')
 
         assert response.status_code == 200
         assert response.data["data"]["is_new_user"] is False

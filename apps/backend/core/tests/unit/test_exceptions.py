@@ -1,7 +1,9 @@
 import pytest
-from rest_framework.exceptions import ValidationError, PermissionDenied, NotFound
-from core.exceptions import custom_exception_handler, AppAPIException
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+
 from core.enums import ErrorCode
+from core.exceptions import AppAPIException, custom_exception_handler
+
 
 @pytest.mark.parametrize("exception, expected_code, expected_status", [
     (ValidationError({"field": ["error"]}), ErrorCode.VALIDATION_ERROR, 400),
