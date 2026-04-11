@@ -1,10 +1,7 @@
 import pytest
 from django.core.exceptions import ValidationError
-from accounts.models import User, ProfessionalProfile, ProfessionalType
-from salons.models import Salon, SalonStaff, SalonPhoto
 
-
-
+from salons.models import Salon, SalonPhoto, SalonStaff
 
 
 @pytest.mark.django_db
@@ -57,7 +54,9 @@ class TestSalonPhotoValidations:
         (True, False, True),   # La 2e n'est pas cover → la 1ere garde le statut
         (False, True, False),  # La 1ere n'était pas cover
     ], ids=["switch_cover", "keep_cover", "new_cover"])
-    def test_cover_photo_exclusivity(self, salon, first_is_cover, second_is_cover, expected_first_state):
+    def test_cover_photo_exclusivity(
+        self, salon, first_is_cover, second_is_cover, expected_first_state
+    ):
         """Test la logique de remplacement exclusif de la photo de couverture."""
         photo1 = SalonPhoto.objects.create(salon=salon, image="test1.jpg", is_cover=first_is_cover)
         photo2 = SalonPhoto.objects.create(salon=salon, image="test2.jpg", is_cover=second_is_cover)

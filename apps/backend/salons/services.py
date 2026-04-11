@@ -1,6 +1,7 @@
 from decimal import Decimal
 from typing import Optional
 
+from rest_framework import status
 from django.core.exceptions import ValidationError as DjangoValidationError
 
 from accounts.models import ProfessionalProfile, ProfessionalType
@@ -25,7 +26,8 @@ def create_salon(
     if owner.type != ProfessionalType.SALON_OWNER:
         raise AppAPIException(
             ErrorCode.PERMISSION_DENIED, 
-            message="Vous devez être un propriétaire de salon pour effectuer cette action."
+            message="Vous devez être un propriétaire de salon pour effectuer cette action.",
+            status_code=status.HTTP_403_FORBIDDEN
         )
 
     try:
