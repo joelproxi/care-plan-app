@@ -9,7 +9,11 @@ from core.responses import ErrorResponse, SuccessResponse
 
 from .models import User, OTPCode
 from .serializers import RegisterSerializer, RequestOTPSerializer, VerifyOTPSerializer
-from .services import generate_and_send_otp
+from .services import (
+    create_user_and_send_otp,
+    process_otp_request,
+    verify_otp_and_generate_tokens,
+)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -21,13 +25,7 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Create unverified user
-        user = serializer.save(is_verified=False)
-        user.set_unusable_password()
-        user.save()
-
-        # Generate and "send" OTP
-        generate_and_send_otp(user)
+        user = create_user_and_send_otp(serializer.validated_data)
 
         return SuccessResponse(
             data={"phone_number": user.phone_number},
@@ -43,8 +41,7 @@ class RequestOTPView(APIView):
         serializer = RequestOTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = User.objects.get(phone_number=serializer.validated_data["phone_number"])
-        generate_and_send_otp(user)
+        process_otp_request(serializer.validated_data["phone_number"])
 
         return SuccessResponse(message=SuccessMessage.OTP_SENT)
 
@@ -56,33 +53,13 @@ class VerifyOTPView(APIView):
         serializer = VerifyOTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = serializer.validated_data["user"]
-        otp = serializer.validated_data["otp"]
-
-        # Mark OTP as used
-        otp.is_used = True
-        otp.save()
-
-        # Mark User as verified if not already
-        if not user.is_verified:
-            user.is_verified = True
-            user.save()
-
-        # Generate JWT Tokens
-        refresh = RefreshToken.for_user(user)
+        token_data = verify_otp_and_generate_tokens(
+            phone_number=serializer.validated_data["phone_number"],
+            code=serializer.validated_data["code"],
+        )
 
         return SuccessResponse(
-            data={
-                "refresh": str(refresh),
-                "access": str(refresh.access_token),
-                "user": {
-                    "id": str(user.id),
-                    "phone_number": user.phone_number,
-                    "first_name": user.first_name,
-                    "last_name": user.last_name,
-                    "role": user.role,
-                },
-            },
+            data=token_data,
             message=SuccessMessage.OTP_VERIFIED,
         )
 
