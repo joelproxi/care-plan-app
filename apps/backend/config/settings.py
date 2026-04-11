@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "accounts",
     "core",
+    "salons",
     "rest_framework",
     "rest_framework_simplejwt",
 ]

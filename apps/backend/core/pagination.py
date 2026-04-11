@@ -1,5 +1,5 @@
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.response import Response
+from .responses import SuccessResponse
 
 
 class CustomPagination(PageNumberPagination):
@@ -8,7 +8,7 @@ class CustomPagination(PageNumberPagination):
     max_page_size = 100
 
     def get_paginated_response(self, data):
-        return Response({
+        return SuccessResponse(data={
             "results": data,
             "pagination": {
                 "current_page": self.page.number,
