@@ -1,8 +1,8 @@
 from decimal import Decimal
 from typing import Optional
 
-from rest_framework import status
 from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import status
 
 from accounts.models import ProfessionalProfile, ProfessionalType
 from core.enums import ErrorCode
@@ -25,9 +25,9 @@ def create_salon(
     """
     if owner.type != ProfessionalType.SALON_OWNER:
         raise AppAPIException(
-            ErrorCode.PERMISSION_DENIED, 
+            ErrorCode.PERMISSION_DENIED,
             message="Vous devez être un propriétaire de salon pour effectuer cette action.",
-            status_code=status.HTTP_403_FORBIDDEN
+            status_code=status.HTTP_403_FORBIDDEN,
         )
 
     try:
@@ -39,12 +39,12 @@ def create_salon(
             city=city,
             latitude=latitude,
             longitude=longitude,
-            is_active=True
+            is_active=True,
         )
     except DjangoValidationError as e:
         # En cas d'erreur levée par model.clean() ou autre.
         raise AppAPIException(ErrorCode.VALIDATION_ERROR, message=str(e))
-        
+
     return salon
 
 
@@ -55,15 +55,13 @@ def add_staff_to_salon(salon: Salon, staff: ProfessionalProfile) -> SalonStaff:
     # Vérification du type (déjà faite dans clean, mais on la sécurise dans le service pour l'API)
     if staff.type != ProfessionalType.STAFF:
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, 
-            message="Le profil doit être de type STAFF."
+            ErrorCode.VALIDATION_ERROR, message="Le profil doit être de type STAFF."
         )
-        
+
     # Vérifie si le staff n'est pas déjà dans le salon
     if SalonStaff.objects.filter(salon=salon, staff=staff).exists():
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, 
-            message="Cet employé est déjà rattaché à ce salon."
+            ErrorCode.VALIDATION_ERROR, message="Cet employé est déjà rattaché à ce salon."
         )
 
     return SalonStaff.objects.create(salon=salon, staff=staff)
@@ -73,8 +71,4 @@ def add_photo_to_salon(salon: Salon, image_file, is_cover: bool = False) -> Salo
     """
     Ajoute une photo au portfolio du salon.
     """
-    return SalonPhoto.objects.create(
-        salon=salon,
-        image=image_file,
-        is_cover=is_cover
-    )
+    return SalonPhoto.objects.create(salon=salon, image=image_file, is_cover=is_cover)
