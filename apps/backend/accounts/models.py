@@ -8,6 +8,7 @@ from django.db.models import (
     EmailField,
     ForeignKey,
     ImageField,
+    OneToOneField,
 )
 
 from core.models import BaseModel
@@ -26,15 +27,11 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     last_name: CharField = models.CharField(max_length=100)
 
     avatar: ImageField = models.ImageField(upload_to="avatars/", blank=True, null=True)
-    city: CharField = models.CharField(
-        max_length=50, blank=True, default="Douala"
-    )
+    city: CharField = models.CharField(max_length=50, blank=True, default="Douala")
     country: CharField = models.CharField(max_length=50, blank=True, default="Cameroon")
     is_verified: BooleanField = models.BooleanField(default=False)
     is_staff: BooleanField = models.BooleanField(default=False)
-    fcm_token: CharField = models.CharField(
-        max_length=255, blank=True, null=True
-    )
+    fcm_token: CharField = models.CharField(max_length=255, blank=True, null=True)
 
     USERNAME_FIELD = "phone_number"
     REQUIRED_FIELDS = ["first_name", "last_name"]
@@ -69,7 +66,9 @@ class OTPCode(BaseModel):
 class ClientProfile(BaseModel):
     """Profile for users of the Client app (booking haircuts, etc.)."""
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="client_profile")
+    user: models.OneToOneField = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="client_profile"
+    )
 
     class Meta:
         db_table = "client_profiles"
@@ -84,11 +83,13 @@ class ProfessionalType(models.TextChoices):
 class ProfessionalProfile(BaseModel):
     """Profile for users of the Pro app (manage salon, work as staff, etc.)."""
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="professional_profile")
-    type = models.CharField(
+    user: OneToOneField = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="professional_profile"
+    )
+    type: CharField = models.CharField(
         max_length=20, choices=ProfessionalType.choices, default=ProfessionalType.STAFF
     )
-    is_active = models.BooleanField(default=True)
+    is_active: BooleanField = models.BooleanField(default=True)
 
     class Meta:
         db_table = "professional_profiles"

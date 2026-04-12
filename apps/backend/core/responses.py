@@ -57,15 +57,17 @@ class ErrorResponse(Response):
         status_code: int = status.HTTP_400_BAD_REQUEST,
         **kwargs,
     ):
-        body = {
-            "success": False,
-            "error": {
-                "code": error_code.value,
-                "message": message or error_code.default_message,
-            },
+        error_content = {
+            "code": error_code.value,
+            "message": message or error_code.default_message,
         }
 
         if details:
-            body["error"]["details"] = details
+            error_content["details"] = details
+
+        body = {
+            "success": False,
+            "error": error_content,
+        }
 
         super().__init__(data=body, status=status_code, **kwargs)

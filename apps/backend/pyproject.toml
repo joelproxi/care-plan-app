@@ -9,6 +9,7 @@ dependencies = [
     "djangorestframework>=3.17.1",
     "djangorestframework-simplejwt>=5.3.1",
     "pillow>=12.2.0",
+    "psycopg[binary]>=3.2.0",
 ]
 
 
@@ -18,6 +19,8 @@ dev = [
     "ruff>=0.15.10",
     "pytest>=8.0.0",
     "pytest-django>=4.8.0",
+    "django-stubs>=5.1.0",
+    "djangorestframework-stubs>=3.15.0",
 ]
 
 
@@ -29,7 +32,11 @@ extend-exclude = ["**/migrations/**"]
 
 [tool.mypy]
 ignore_missing_imports = true
-exclude = ["^config/"]
+exclude = ["core/migrations/"]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
 
 
 [tool.ruff.lint]
