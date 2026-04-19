@@ -1,0 +1,90 @@
+from django.core.exceptions import ObjectDoesNotExist
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.views import APIView
+
+from core.enums import ErrorCode, SuccessMessage
+from core.pagination import CustomPagination
+from core.responses import ErrorResponse, SuccessResponse
+from salons.models import Salon
+
+from .models import Service, ServiceCategory
+from .serializers import CreateServiceInputSerializer, ServiceCategorySerializer, ServiceSerializer
+from .services import create_salon_service
+
+
+class ServiceCategoryListView(APIView):
+    """
+    GET: Liste toutes les catégories globales (Accessible à tous).
+    """
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        categories = ServiceCategory.objects.filter(is_active=True).order_by('name')
+        serializer = ServiceCategorySerializer(categories, many=True)
+        return SuccessResponse(data=serializer.data)
+
+
+class ServiceListCreateView(APIView):
+    """
+    GET: Liste les services, peut être filtré par `?salon_id=`
+    POST: Crée un service pour un salon (Gérant uniquement).
+    """
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get(self, request):
+        salon_id = request.query_params.get('salon_id')
+        services = Service.objects.filter(is_active=True).order_by('name')
+        
+        if salon_id:
+            services = services.filter(salon_id=salon_id)
+            
+        paginator = CustomPagination()
+        paginated_services = paginator.paginate_queryset(services, request)
+        serializer = ServiceSerializer(paginated_services, many=True)
+        
+        return paginator.get_paginated_response(serializer.data)
+
+    def post(self, request):
+        # 1. Validation de la payload
+        serializer = CreateServiceInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # 2. Vérification Profil
+        try:
+            owner_profile = request.user.professional_profile
+        except ObjectDoesNotExist:
+            return ErrorResponse(
+                error_code=ErrorCode.PERMISSION_DENIED,
+                message="Vous n'avez pas de profil professionnel.",
+                status_code=status.HTTP_403_FORBIDDEN
+            )
+
+        # 3. Récupération Salon
+        try:
+            salon = Salon.objects.get(id=serializer.validated_data['salon_id'])
+        except Salon.DoesNotExist:
+            return ErrorResponse(
+                error_code=ErrorCode.NOT_FOUND,
+                message="Salon introuvable."
+            )
+
+        # 4. Service métier
+        service = create_salon_service(
+            owner=owner_profile,
+            salon=salon,
+            category_id=serializer.validated_data['category_id'],
+            name=serializer.validated_data['name'],
+            price=serializer.validated_data['price'],
+            duration_in_minutes=serializer.validated_data['duration_in_minutes'],
+            description=serializer.validated_data.get('description', '')
+        )
+
+        return SuccessResponse(
+            data=ServiceSerializer(service).data,
+            message=SuccessMessage.OPERATION_SUCCESSFUL,
+            status_code=status.HTTP_201_CREATED
+        )
