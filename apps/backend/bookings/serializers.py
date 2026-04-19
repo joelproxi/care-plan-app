@@ -34,3 +34,12 @@ class GetAvailableSlotsInputSerializer(serializers.Serializer):
     service_id = serializers.UUIDField()
     date = serializers.DateField()  # YYYY-MM-DD
     staff_id = serializers.UUIDField(required=False, allow_null=True)
+
+
+class CancelAppointmentInputSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class RescheduleAppointmentInputSerializer(serializers.Serializer):
+    start_time = serializers.CharField(max_length=25)  # YYYY-MM-DD HH:MM:SS
+    staff_id = serializers.UUIDField(required=False, allow_null=True)

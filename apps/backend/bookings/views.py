@@ -10,10 +10,14 @@ from services.models import Service
 
 from .serializers import (
     AppointmentSerializer,
+    CancelAppointmentInputSerializer,
     CreateAppointmentInputSerializer,
     GetAvailableSlotsInputSerializer,
+    RescheduleAppointmentInputSerializer,
 )
 from .services.booking_service import create_appointment
+from .services.cancellation_service import cancel_appointment
+from .services.reschedule_service import reschedule_appointment
 from .services.slot_service import get_available_slots
 
 
@@ -123,4 +127,61 @@ class AppointmentActionView(APIView):
             data=AppointmentSerializer(appt).data,
             message=SuccessMessage.OPERATION_SUCCESSFUL,
             status_code=status.HTTP_201_CREATED,
+        )
+
+
+class CancelAppointmentView(APIView):
+    """
+    POST: Annuler un rendez-vous légitimement possédé (Client ou Staff/Gérant).
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = CancelAppointmentInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        appt = cancel_appointment(
+            appointment_id=str(pk),
+            user=request.user,
+            reason=serializer.validated_data.get("reason", ""),
+        )
+
+        return SuccessResponse(
+            data=AppointmentSerializer(appt).data,
+            message="Rendez-vous annulé avec succès.",
+        )
+
+
+class RescheduleAppointmentView(APIView):
+    """
+    POST: Repousser / Changer l'horaire d'un rendez-vous.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        serializer = RescheduleAppointmentInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        staff_id = serializer.validated_data.get("staff_id")
+        target_staff = None
+        if staff_id:
+            try:
+                target_staff = SalonStaff.objects.get(id=staff_id) # type: ignore[unresolved-attribute]
+            except SalonStaff.DoesNotExist: # type: ignore[unresolved-attribute]
+                return ErrorResponse(
+                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable."
+                )
+
+        appt = reschedule_appointment(
+            appointment_id=str(pk),
+            user=request.user,
+            new_start_time_str=serializer.validated_data["start_time"],
+            new_target_staff=target_staff,
+        )
+
+        return SuccessResponse(
+            data=AppointmentSerializer(appt).data,
+            message="Rendez-vous reporté avec succès.",
         )

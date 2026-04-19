@@ -122,7 +122,10 @@ def create_appointment(
     client_phone = client.user.phone_number
     if client_phone:
         msg_date = target_date.strftime("%d/%m/%Y")
-        msg = f"Bonjour {client.user.first_name}, votre RDV au salon {salon.name} le {msg_date} à {time_str} est confirmé."
+        msg = (
+            f"Bonjour {client.user.first_name}, votre RDV au salon {salon.name} "
+            f"le {msg_date} à {time_str} est confirmé."
+        )
         NotificationService.send_notification(
             client, NotificationChannel.SMS.value, str(client_phone), msg
         )

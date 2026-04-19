@@ -85,6 +85,7 @@ class SalonStaff(BaseModel):
 
 
 class SalonPhoto(BaseModel):
+    objects = models.Manager()
     salon: ForeignKey = models.ForeignKey(Salon, on_delete=models.CASCADE, related_name="photos")
     image: ImageField = models.ImageField(upload_to="salons/photos/", verbose_name="Photo")
     is_cover: BooleanField = models.BooleanField(default=False, verbose_name="Photo de couverture")
