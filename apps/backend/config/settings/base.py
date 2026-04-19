@@ -2,9 +2,19 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-# BASE_DIR is now three levels up: config/settings/base.py -> config/settings -> config -> root
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# --- DRY Environment Loading ---
+# This ensures Pytest, WSGI, ASGI, and manage.py all load the correct .env seamlessly.
+settings_module = os.environ.get("DJANGO_SETTINGS_MODULE", "")
+env_suffix = settings_module.split(".")[-1] if settings_module else os.environ.get("ENV", "dev")
+
+load_dotenv(BASE_DIR / f".env.{env_suffix}")
+load_dotenv(BASE_DIR / ".env")
+# -------------------------------
 
 # Quick-start development settings - unsuitable for production
 SECRET_KEY = os.environ.get(
