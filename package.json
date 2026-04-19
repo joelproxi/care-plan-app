@@ -18,11 +18,7 @@
     "*.{js,jsx,ts,tsx}": [
       "prettier --write"
     ],
-    "*.py": [
-      "uv run --project apps/backend ruff check --fix --force-exclude",
-      "uv run --project apps/backend ruff format --force-exclude",
-      "uv run --project apps/backend mypy"
-    ],
+
     "*.json": [
       "prettier --write"
     ],

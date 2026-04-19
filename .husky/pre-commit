@@ -1,1 +1,4 @@
 pnpm lint-staged
+
+# Execute pre-commit for backend using astral
+~/.local/bin/uvx pre-commit run
