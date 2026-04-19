@@ -5,9 +5,14 @@ from typing import Optional
 from django.utils.timezone import make_aware
 
 from accounts.models import ClientProfile
+from bookings.enums import AppointmentStatus
 from bookings.models import Appointment
 from core.enums import ErrorCode
 from core.exceptions import AppAPIException
+from notifications.enums import NotificationChannel
+from notifications.services.notification_service import NotificationService
+from payments.models import PaymentTransaction
+from payments.services.payment_gateway import PaymentService
 from salons.models import Salon, SalonStaff
 from services.models import Service
 
@@ -21,6 +26,8 @@ def create_appointment(
     start_time_str: str,  # Format YYYY-MM-DD HH:MM:SS
     notes: str = "",
     target_staff: Optional[SalonStaff] = None,
+    payment_method: Optional[str] = None,
+    payment_phone: Optional[str] = None,
 ) -> Appointment:
     """
     Crée une réservation. Confirme automatiquement (status = CONFIRMED par défaut dans le modèle).
@@ -74,6 +81,11 @@ def create_appointment(
     end_time_aware = start_time_aware + timedelta(minutes=service.duration_in_minutes)
 
     # 5. Création finale
+    # Si on a un moyen de paiement, on crée en attente
+    initial_status = (
+        AppointmentStatus.PENDING.value if payment_method else AppointmentStatus.CONFIRMED.value
+    )
+
     appointment = Appointment.objects.create(
         client=client,
         salon=salon,
@@ -82,6 +94,40 @@ def create_appointment(
         start_time=start_time_aware,
         end_time=end_time_aware,
         notes=notes,
+        status=initial_status,
     )
+
+    # 6. Processus Financier (Le cas échéant)
+    if payment_method and payment_phone:
+        transaction = PaymentTransaction.objects.create(
+            appointment=appointment,
+            amount=service.price,
+            method=payment_method,
+            phone_number=payment_phone,
+        )
+        is_paid = PaymentService.process_payment(transaction)
+
+        if is_paid:
+            appointment.status = AppointmentStatus.CONFIRMED.value
+            appointment.save()
+        else:
+            appointment.status = AppointmentStatus.CANCELLED.value
+            appointment.save()
+            raise AppAPIException(
+                ErrorCode.VALIDATION_ERROR,
+                message="Le paiement Mobile Money a échoué. La réservation est annulée.",
+            )
+
+    # 7. Notifications (Synchrone pour MVP)
+    client_phone = client.user.phone_number
+    if client_phone:
+        msg_date = target_date.strftime("%d/%m/%Y")
+        msg = f"Bonjour {client.user.first_name}, votre RDV au salon {salon.name} le {msg_date} à {time_str} est confirmé."
+        NotificationService.send_notification(
+            client, NotificationChannel.SMS.value, str(client_phone), msg
+        )
+        NotificationService.send_notification(
+            client, NotificationChannel.WHATSAPP.value, str(client_phone), msg
+        )
 
     return appointment
