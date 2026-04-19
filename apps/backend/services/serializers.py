@@ -14,12 +14,17 @@ class ServiceSerializer(serializers.ModelSerializer):
     category = ServiceCategorySerializer(read_only=True)
     # On permet d'envoyer l'id de catégorie pour la création
     category_id = serializers.UUIDField(write_only=True)
+    # Infos du salon sans appel supplémentaire (parcours Service-First)
+    salon_name = serializers.CharField(source="salon.name", read_only=True)
+    salon_city = serializers.CharField(source="salon.city", read_only=True)
 
     class Meta:
         model = Service
         fields = [
             "id",
             "salon",
+            "salon_name",
+            "salon_city",
             "category",
             "category_id",
             "name",

@@ -31,7 +31,11 @@ class ServiceCategoryListView(APIView):
 
 class ServiceListCreateView(APIView):
     """
-    GET: Liste les services, peut être filtré par `?salon_id=`
+    GET: Liste les services, filtrable par:
+         - `?salon_id=` : services d'un salon spécifique
+         - `?category_id=` : services d'une catégorie (parcours Service-First)
+         - `?city=` : services dans une ville
+         - `?search=` : recherche par nom de service
     POST: Crée un service pour un salon (Gérant uniquement).
     """
 
@@ -45,10 +49,20 @@ class ServiceListCreateView(APIView):
     @extend_schema(responses=ServiceSerializer(many=True))
     def get(self, request):
         salon_id = request.query_params.get("salon_id")
-        services = Service.objects.filter(is_active=True).order_by("name")
+        category_id = request.query_params.get("category_id")
+        city = request.query_params.get("city")
+        search = request.query_params.get("search")
+
+        services = Service.objects.filter(is_active=True).select_related("salon", "category").order_by("name")
 
         if salon_id:
             services = services.filter(salon_id=salon_id)
+        if category_id:
+            services = services.filter(category_id=category_id)
+        if city:
+            services = services.filter(salon__city__iexact=city)
+        if search:
+            services = services.filter(name__icontains=search)
 
         paginator = CustomPagination()
         paginated_services = paginator.paginate_queryset(services, request)
