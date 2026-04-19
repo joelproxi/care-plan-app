@@ -7,7 +7,16 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+    from pathlib import Path
+    from dotenv import load_dotenv
+
+    BASE_DIR = Path(__file__).resolve().parent
+    env = os.environ.get("ENV", "dev")
+
+    load_dotenv(BASE_DIR / f".env.{env}")
+    load_dotenv(BASE_DIR / ".env")
+
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"config.settings.{env}")
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
