@@ -10,6 +10,7 @@ from core.responses import ErrorResponse, SuccessResponse
 from .models import Salon
 from .serializers import CreateSalonSerializer, SalonSerializer
 from .services import create_salon
+from drf_spectacular.utils import extend_schema
 
 
 class SalonListCreateView(APIView):
@@ -20,6 +21,7 @@ class SalonListCreateView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="salons_list")
     def get(self, request):
         salons = Salon.objects.filter(is_active=True).order_by("-created_at")
 
@@ -29,6 +31,7 @@ class SalonListCreateView(APIView):
 
         return paginator.get_paginated_response(serializer.data)
 
+    @extend_schema(request=CreateSalonSerializer)
     def post(self, request):
         # 1. Validation des données
         serializer = CreateSalonSerializer(data=request.data)
@@ -72,6 +75,7 @@ class SalonDetailView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="salons_retrieve")
     def get(self, request, pk):
         try:
             salon = Salon.objects.get(pk=pk, is_active=True)

@@ -11,6 +11,7 @@ from salons.models import Salon
 from .models import Service, ServiceCategory
 from .serializers import CreateServiceInputSerializer, ServiceCategorySerializer, ServiceSerializer
 from .services import create_salon_service
+from drf_spectacular.utils import extend_schema
 
 
 class ServiceCategoryListView(APIView):
@@ -20,6 +21,7 @@ class ServiceCategoryListView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=ServiceCategorySerializer(many=True))
     def get(self, request):
         categories = ServiceCategory.objects.filter(is_active=True).order_by("name")
         serializer = ServiceCategorySerializer(categories, many=True)
@@ -37,6 +39,7 @@ class ServiceListCreateView(APIView):
             return [AllowAny()]
         return [IsAuthenticated()]
 
+    @extend_schema(responses=ServiceSerializer(many=True))
     def get(self, request):
         salon_id = request.query_params.get("salon_id")
         services = Service.objects.filter(is_active=True).order_by("name")
@@ -50,6 +53,7 @@ class ServiceListCreateView(APIView):
 
         return paginator.get_paginated_response(serializer.data)
 
+    @extend_schema(request=CreateServiceInputSerializer)
     def post(self, request):
         # 1. Validation de la payload
         serializer = CreateServiceInputSerializer(data=request.data)

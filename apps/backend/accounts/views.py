@@ -10,6 +10,7 @@ from core.responses import ErrorResponse, SuccessResponse
 from .models import OTPCode
 from .serializers import AuthStartSerializer, VerifyOTPSerializer
 from .services import start_auth, verify_otp_and_generate_tokens
+from drf_spectacular.utils import extend_schema, OpenApiTypes
 
 
 class AuthStartView(APIView):
@@ -20,6 +21,7 @@ class AuthStartView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(request=AuthStartSerializer)
     def post(self, request):
         serializer = AuthStartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -52,6 +54,7 @@ class VerifyOTPView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(request=VerifyOTPSerializer)
     def post(self, request):
         serializer = VerifyOTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -86,6 +89,7 @@ class DebugLastOTPView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         if not settings.DEBUG:
             return ErrorResponse(error_code=ErrorCode.NOT_FOUND, status_code=404)

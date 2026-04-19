@@ -19,6 +19,7 @@ from .services.booking_service import create_appointment
 from .services.cancellation_service import cancel_appointment
 from .services.reschedule_service import reschedule_appointment
 from .services.slot_service import get_available_slots
+from drf_spectacular.utils import extend_schema, OpenApiTypes
 
 
 class AvailableSlotsView(APIView):
@@ -29,6 +30,7 @@ class AvailableSlotsView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         serializer = GetAvailableSlotsInputSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
@@ -74,6 +76,7 @@ class AppointmentActionView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=CreateAppointmentInputSerializer)
     def post(self, request):
         serializer = CreateAppointmentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -137,6 +140,7 @@ class CancelAppointmentView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=CancelAppointmentInputSerializer)
     def post(self, request, pk):
         serializer = CancelAppointmentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -160,6 +164,7 @@ class RescheduleAppointmentView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=RescheduleAppointmentInputSerializer)
     def post(self, request, pk):
         serializer = RescheduleAppointmentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
