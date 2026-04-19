@@ -1,0 +1,110 @@
+from django.core.exceptions import ObjectDoesNotExist
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.views import APIView
+
+from core.enums import ErrorCode, SuccessMessage
+from core.responses import ErrorResponse, SuccessResponse
+from salons.models import Salon, SalonStaff
+from services.models import Service
+
+from .serializers import (
+    AppointmentSerializer,
+    CreateAppointmentInputSerializer,
+    GetAvailableSlotsInputSerializer,
+)
+from .services.booking_service import create_appointment
+from .services.slot_service import get_available_slots
+
+
+class AvailableSlotsView(APIView):
+    """
+    GET: Retourne les créneaux horaires disponibles. (Public)
+    Query params: salon_id, service_id, date, (optionnel: staff_id)
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        serializer = GetAvailableSlotsInputSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+
+        salon_id = serializer.validated_data["salon_id"]
+        service_id = serializer.validated_data["service_id"]
+        target_date = serializer.validated_data["date"]
+        staff_id = serializer.validated_data.get("staff_id")
+
+        try:
+            salon = Salon.objects.get(id=salon_id)
+            service = Service.objects.get(id=service_id)
+        except ObjectDoesNotExist:
+            return ErrorResponse(
+                error_code=ErrorCode.NOT_FOUND, message="Salon ou Service introuvable."
+            )
+
+        staff = None
+        if staff_id:
+            try:
+                staff = SalonStaff.objects.get(id=staff_id, salon=salon)
+            except SalonStaff.DoesNotExist:
+                return ErrorResponse(
+                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable dans ce salon."
+                )
+
+        slots = get_available_slots(salon, service, target_date, staff)
+
+        return SuccessResponse(data=slots)
+
+
+class AppointmentActionView(APIView):
+    """
+    POST: Réserver un créneau (pour les Clients uniquement).
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = CreateAppointmentInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            client_profile = request.user.client_profile
+        except ObjectDoesNotExist:
+            return ErrorResponse(
+                error_code=ErrorCode.PERMISSION_DENIED,
+                message="Vous devez avoir un profil Client pour réserver.",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+
+        try:
+            salon = Salon.objects.get(id=serializer.validated_data["salon_id"])
+            service = Service.objects.get(id=serializer.validated_data["service_id"])
+        except ObjectDoesNotExist:
+            return ErrorResponse(
+                error_code=ErrorCode.NOT_FOUND, message="Salon ou Service introuvable."
+            )
+
+        staff = None
+        staff_id = serializer.validated_data.get("staff_id")
+        if staff_id:
+            try:
+                staff = SalonStaff.objects.get(id=staff_id, salon=salon)
+            except SalonStaff.DoesNotExist:
+                return ErrorResponse(
+                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable dans ce salon."
+                )
+
+        appt = create_appointment(
+            client=client_profile,
+            salon=salon,
+            service=service,
+            start_time_str=serializer.validated_data["start_time"],
+            notes=serializer.validated_data["notes"],
+            target_staff=staff,
+        )
+
+        return SuccessResponse(
+            data=AppointmentSerializer(appt).data,
+            message=SuccessMessage.OPERATION_SUCCESSFUL,
+            status_code=status.HTTP_201_CREATED,
+        )
