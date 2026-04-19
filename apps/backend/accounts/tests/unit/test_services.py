@@ -8,7 +8,6 @@ from core.exceptions import AppAPIException
 
 @pytest.mark.django_db
 class TestStartAuth:
-
     def test_new_user_client_app(self, new_user_data):
         """New user from Client app → creates User + ClientProfile."""
         result = start_auth(
@@ -69,7 +68,6 @@ class TestStartAuth:
 
 @pytest.mark.django_db
 class TestVerifyOTP:
-
     def test_verify_otp_success_with_roles(self, new_user_data):
         """Verify OTP → returns tokens with correct roles array."""
         start_auth(
@@ -104,10 +102,14 @@ class TestVerifyOTP:
         assert "CLIENT" in result["user"]["roles"]
         assert "STAFF" in result["user"]["roles"]
 
-    @pytest.mark.parametrize("phone_number, code, expected_error", [
-        ("+237600000001", "000000", ErrorCode.INVALID_OTP),
-        ("+237699999999", "123456", ErrorCode.USER_NOT_FOUND),
-    ], ids=["invalid_code", "non_existent_user"])
+    @pytest.mark.parametrize(
+        "phone_number, code, expected_error",
+        [
+            ("+237600000001", "000000", ErrorCode.INVALID_OTP),
+            ("+237699999999", "123456", ErrorCode.USER_NOT_FOUND),
+        ],
+        ids=["invalid_code", "non_existent_user"],
+    )
     def test_verify_otp_failures(self, db, new_user_data, phone_number, code, expected_error):
         """Test various OTP verification failure scenarios."""
         if phone_number == new_user_data["phone_number"]:

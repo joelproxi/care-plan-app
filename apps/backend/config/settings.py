@@ -30,7 +30,7 @@ DEBUG = True
 ALLOWED_HOSTS: list[str] = []
 
 # API Security Config
-API_KEY = "care-plan-secret-key-2026" # Should be in .env in production
+API_KEY = "care-plan-secret-key-2026"  # Should be in .env in production
 ALLOWED_APP_ORIGINS = ["CLIENT_APP", "STAFF_APP"]
 
 AUTH_USER_MODEL: str = "accounts.User"
@@ -152,14 +152,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "core.pagination.CustomPagination",
     "PAGE_SIZE": 10,
 }
-
 
 
 # Simple JWT Config

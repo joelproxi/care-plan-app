@@ -22,9 +22,7 @@ def generate_and_send_otp(user: User) -> OTPCode:
     code = f"{random.randint(0, 999999):06d}"
     expires_at = timezone.now() + timedelta(minutes=5)
 
-    otp = OTPCode.objects.create(
-        user=user, code=code, expires_at=expires_at, is_used=False
-    )
+    otp = OTPCode.objects.create(user=user, code=code, expires_at=expires_at, is_used=False)
 
     # Mock sending SMS (visible in server logs locally)
     print("\n" + "=" * 50)
@@ -67,9 +65,7 @@ def start_auth(phone_number: str, app_origin: str, **kwargs) -> dict:
     if app_origin == "CLIENT_APP":
         ClientProfile.objects.get_or_create(user=user)
     elif app_origin == "STAFF_APP":
-        ProfessionalProfile.objects.get_or_create(
-            user=user, defaults={"type": professional_type}
-        )
+        ProfessionalProfile.objects.get_or_create(user=user, defaults={"type": professional_type})
 
     generate_and_send_otp(user)
 

@@ -39,7 +39,14 @@ class AvailableSlotsView(APIView):
             service = Service.objects.get(id=service_id)
         except ObjectDoesNotExist:
             return ErrorResponse(
-                error_code=ErrorCode.NOT_FOUND, message="Salon ou Service introuvable."
+                error_code=ErrorCode.NOT_FOUND,
+                message="Salon ou Service introuvable.",
+            )
+
+        if service.salon_id != salon.id:
+            return ErrorResponse(
+                error_code=ErrorCode.VALIDATION_ERROR,
+                message="Ce service n'appartient pas à ce salon.",
             )
 
         staff = None
@@ -81,7 +88,14 @@ class AppointmentActionView(APIView):
             service = Service.objects.get(id=serializer.validated_data["service_id"])
         except ObjectDoesNotExist:
             return ErrorResponse(
-                error_code=ErrorCode.NOT_FOUND, message="Salon ou Service introuvable."
+                error_code=ErrorCode.NOT_FOUND,
+                message="Salon ou Service introuvable.",
+            )
+
+        if service.salon_id != salon.id:
+            return ErrorResponse(
+                error_code=ErrorCode.VALIDATION_ERROR,
+                message="Ce service n'appartient pas à ce salon.",
             )
 
         staff = None

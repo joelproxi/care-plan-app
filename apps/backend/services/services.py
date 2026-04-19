@@ -26,24 +26,23 @@ def create_salon_service(
     """
     if owner.type != ProfessionalType.SALON_OWNER:
         raise AppAPIException(
-            ErrorCode.PERMISSION_DENIED, 
+            ErrorCode.PERMISSION_DENIED,
             message="Seuls les gérants peuvent ajouter des prestations au salon.",
-            status_code=403
+            status_code=403,
         )
-        
+
     if salon.owner != owner:
         raise AppAPIException(
-            ErrorCode.PERMISSION_DENIED, 
+            ErrorCode.PERMISSION_DENIED,
             message="Vous n'êtes pas le gérant de ce salon.",
-            status_code=403
+            status_code=403,
         )
 
     try:
         category = ServiceCategory.objects.get(id=category_id, is_active=True)
     except ServiceCategory.DoesNotExist:
         raise AppAPIException(
-            ErrorCode.NOT_FOUND, 
-            message="Cette catégorie n'existe pas ou est inactive."
+            ErrorCode.NOT_FOUND, message="Cette catégorie n'existe pas ou est inactive."
         )
 
     try:
@@ -54,14 +53,14 @@ def create_salon_service(
             description=description,
             price=price,
             duration_in_minutes=duration_in_minutes,
-            is_active=True
+            is_active=True,
         )
     except IntegrityError:
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, 
-            message="Une prestation avec ce nom existe déjà pour ce salon."
+            ErrorCode.VALIDATION_ERROR,
+            message="Une prestation avec ce nom existe déjà pour ce salon.",
         )
     except DjangoValidationError as e:
         raise AppAPIException(ErrorCode.VALIDATION_ERROR, message=str(e.message_dict))
-        
+
     return service
