@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "payments",
     "rest_framework",
     "rest_framework_simplejwt",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -111,4 +112,28 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "AUTH_HEADER_TYPES": ("Bearer",),
     "AUTH_TOKEN_CLASSES": ("rest_framework_simplejwt.tokens.AccessToken",),
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Substancia Booking API",
+    "DESCRIPTION": "API pour la plateforme de réservation Substancia",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "COMPONENT_SPLIT_REQUEST": True,
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Api-Key",
+            },
+            "AppOrigin": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-App-Origin",
+            },
+        },
+    },
+    "SECURITY": [{"jwtAuth": [], "ApiKeyAuth": [], "AppOrigin": []}],
 }
