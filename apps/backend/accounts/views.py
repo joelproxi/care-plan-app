@@ -19,6 +19,7 @@ class AuthStartView(APIView):
     Handles both registration and login based on X-App-Origin header.
     """
 
+    authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = AuthStartSerializer
 
@@ -53,6 +54,7 @@ class AuthStartView(APIView):
 class VerifyOTPView(APIView):
     """Verifies OTP code and returns JWT tokens."""
 
+    authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = VerifyOTPSerializer
 
@@ -89,6 +91,7 @@ class DebugLastOTPView(APIView):
     Only available when settings.DEBUG is True.
     """
 
+    authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = None
 
