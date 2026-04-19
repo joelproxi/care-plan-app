@@ -29,6 +29,7 @@ class AvailableSlotsView(APIView):
     """
 
     permission_classes = [AllowAny]
+    serializer_class = GetAvailableSlotsInputSerializer
 
     @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
@@ -75,6 +76,7 @@ class AppointmentActionView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = CreateAppointmentInputSerializer
 
     @extend_schema(request=CreateAppointmentInputSerializer)
     def post(self, request):
@@ -139,6 +141,7 @@ class CancelAppointmentView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = CancelAppointmentInputSerializer
 
     @extend_schema(request=CancelAppointmentInputSerializer)
     def post(self, request, pk):
@@ -163,6 +166,7 @@ class RescheduleAppointmentView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = RescheduleAppointmentInputSerializer
 
     @extend_schema(request=RescheduleAppointmentInputSerializer)
     def post(self, request, pk):

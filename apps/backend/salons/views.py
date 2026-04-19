@@ -20,6 +20,7 @@ class SalonListCreateView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = SalonSerializer
 
     @extend_schema(operation_id="salons_list")
     def get(self, request):
@@ -74,6 +75,7 @@ class SalonDetailView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = SalonSerializer
 
     @extend_schema(operation_id="salons_retrieve")
     def get(self, request, pk):

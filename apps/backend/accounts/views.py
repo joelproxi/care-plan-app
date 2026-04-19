@@ -20,6 +20,7 @@ class AuthStartView(APIView):
     """
 
     permission_classes = [AllowAny]
+    serializer_class = AuthStartSerializer
 
     @extend_schema(request=AuthStartSerializer)
     def post(self, request):
@@ -53,6 +54,7 @@ class VerifyOTPView(APIView):
     """Verifies OTP code and returns JWT tokens."""
 
     permission_classes = [AllowAny]
+    serializer_class = VerifyOTPSerializer
 
     @extend_schema(request=VerifyOTPSerializer)
     def post(self, request):
@@ -88,6 +90,7 @@ class DebugLastOTPView(APIView):
     """
 
     permission_classes = [AllowAny]
+    serializer_class = None
 
     @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request):

@@ -20,6 +20,7 @@ class ServiceCategoryListView(APIView):
     """
 
     permission_classes = [AllowAny]
+    serializer_class = ServiceCategorySerializer
 
     @extend_schema(responses=ServiceCategorySerializer(many=True))
     def get(self, request):
@@ -38,6 +39,8 @@ class ServiceListCreateView(APIView):
         if self.request.method == "GET":
             return [AllowAny()]
         return [IsAuthenticated()]
+
+    serializer_class = ServiceSerializer
 
     @extend_schema(responses=ServiceSerializer(many=True))
     def get(self, request):
