@@ -36,7 +36,7 @@ exclude = ["core/migrations/"]
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 
 [tool.django-stubs]
-django_settings_module = "config.settings"
+django_settings_module = "config.settings.dev"
 
 
 [tool.ruff.lint]
