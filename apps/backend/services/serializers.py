@@ -6,8 +6,8 @@ from .models import Service, ServiceCategory
 class ServiceCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ServiceCategory
-        fields = ['id', 'name', 'description']
-        read_only_fields = ['id']
+        fields = ["id", "name", "description"]
+        read_only_fields = ["id"]
 
 
 class ServiceSerializer(serializers.ModelSerializer):
@@ -18,11 +18,18 @@ class ServiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
         fields = [
-            'id', 'salon', 'category', 'category_id', 'name', 
-            'description', 'price', 'duration_in_minutes', 
-            'is_active', 'created_at'
+            "id",
+            "salon",
+            "category",
+            "category_id",
+            "name",
+            "description",
+            "price",
+            "duration_in_minutes",
+            "is_active",
+            "created_at",
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ["id", "created_at"]
 
 
 class CreateServiceInputSerializer(serializers.Serializer):

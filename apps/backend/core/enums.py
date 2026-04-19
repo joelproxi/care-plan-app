@@ -15,12 +15,12 @@ class ErrorCode(str, Enum):
     USER_NOT_FOUND = "USER_NOT_FOUND"
     INVALID_OTP = "INVALID_OTP"
     EXPIRED_OTP = "EXPIRED_OTP"
-    
+
     # Security & API Protection
     MISSING_API_KEY = "MISSING_API_KEY"
     INVALID_API_KEY = "INVALID_API_KEY"
     MISSING_APP_ORIGIN = "MISSING_APP_ORIGIN"
-    
+
     # Generic Errors
     AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"
     NOT_FOUND = "NOT_FOUND"
@@ -45,6 +45,6 @@ class ErrorCode(str, Enum):
             self.METHOD_NOT_ALLOWED: "La méthode n'est pas autorisée.",
             self.INTERNAL_SERVER_ERROR: "Une erreur interne du serveur est survenue.",
             self.PERMISSION_DENIED: "Vous n'avez pas la permission d'effectuer cette action.",
-            self.THROTTLED: "Trop de requêtes, veuillez réessayer plus tard."
+            self.THROTTLED: "Trop de requêtes, veuillez réessayer plus tard.",
         }
         return messages.get(self, "Une erreur s'est produite.")

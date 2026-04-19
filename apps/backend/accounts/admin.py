@@ -15,16 +15,16 @@ class ProfessionalProfileInline(admin.StackedInline):
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('phone_number', 'first_name', 'last_name', 'is_verified', 'created_at')
-    search_fields = ('phone_number', 'first_name', 'last_name')
-    list_filter = ('is_verified',)
-    ordering = ('-created_at',)
+    list_display = ("phone_number", "first_name", "last_name", "is_verified", "created_at")
+    search_fields = ("phone_number", "first_name", "last_name")
+    list_filter = ("is_verified",)
+    ordering = ("-created_at",)
     inlines = [ClientProfileInline, ProfessionalProfileInline]
 
 
 @admin.register(OTPCode)
 class OTPCodeAdmin(admin.ModelAdmin):
-    list_display = ('user', 'code', 'expires_at', 'is_used', 'created_at')
-    search_fields = ('user__phone_number', 'code')
-    list_filter = ('is_used',)
-    ordering = ('-created_at',)
+    list_display = ("user", "code", "expires_at", "is_used", "created_at")
+    search_fields = ("user__phone_number", "code")
+    list_filter = ("is_used",)
+    ordering = ("-created_at",)

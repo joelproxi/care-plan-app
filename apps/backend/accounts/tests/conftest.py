@@ -8,10 +8,7 @@ from accounts.models import User
 def api_client():
     """API client with security headers for CLIENT_APP."""
     client = APIClient()
-    client.credentials(
-        HTTP_X_API_KEY="care-plan-secret-key-2026",
-        HTTP_X_APP_ORIGIN="CLIENT_APP"
-    )
+    client.credentials(HTTP_X_API_KEY="care-plan-secret-key-2026", HTTP_X_APP_ORIGIN="CLIENT_APP")
     return client
 
 
@@ -19,10 +16,7 @@ def api_client():
 def pro_api_client():
     """API client with security headers for STAFF_APP (Pro)."""
     client = APIClient()
-    client.credentials(
-        HTTP_X_API_KEY="care-plan-secret-key-2026",
-        HTTP_X_APP_ORIGIN="STAFF_APP"
-    )
+    client.credentials(HTTP_X_API_KEY="care-plan-secret-key-2026", HTTP_X_APP_ORIGIN="STAFF_APP")
     return client
 
 
@@ -39,6 +33,7 @@ def new_user_data():
 def existing_client_user(db, new_user_data):
     """A user already registered via the Client app."""
     from accounts.services import start_auth
+
     start_auth(
         phone_number=new_user_data["phone_number"],
         app_origin="CLIENT_APP",

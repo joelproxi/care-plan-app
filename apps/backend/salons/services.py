@@ -48,27 +48,47 @@ def create_salon(
     return salon
 
 
-def add_staff_to_salon(salon: Salon, staff: ProfessionalProfile) -> SalonStaff:
+def add_staff_to_salon(
+    owner: ProfessionalProfile, salon: Salon, staff: ProfessionalProfile
+) -> SalonStaff:
     """
     Associe un employé à un salon. L'employé doit être de type STAFF.
+    Seul le propriétaire du salon peut effectuer cette action.
     """
-    # Vérification du type (déjà faite dans clean, mais on la sécurise dans le service pour l'API)
-    if staff.type != ProfessionalType.STAFF:
+    if salon.owner != owner:
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, message="Le profil doit être de type STAFF."
+            ErrorCode.PERMISSION_DENIED,
+            message="Vous n'êtes pas le gérant de ce salon.",
+            status_code=status.HTTP_403_FORBIDDEN,
         )
 
-    # Vérifie si le staff n'est pas déjà dans le salon
+    if staff.type != ProfessionalType.STAFF:
+        raise AppAPIException(
+            ErrorCode.VALIDATION_ERROR,
+            message="Le profil doit être de type STAFF.",
+        )
+
     if SalonStaff.objects.filter(salon=salon, staff=staff).exists():
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, message="Cet employé est déjà rattaché à ce salon."
+            ErrorCode.VALIDATION_ERROR,
+            message="Cet employé est déjà rattaché à ce salon.",
         )
 
     return SalonStaff.objects.create(salon=salon, staff=staff)
 
 
-def add_photo_to_salon(salon: Salon, image_file, is_cover: bool = False) -> SalonPhoto:
+def add_photo_to_salon(
+    owner: ProfessionalProfile, salon: Salon, image_file, is_cover: bool = False
+) -> SalonPhoto:
     """
     Ajoute une photo au portfolio du salon.
+    Seul le propriétaire du salon peut effectuer cette action.
     """
+    if salon.owner != owner:
+        raise AppAPIException(
+            ErrorCode.PERMISSION_DENIED,
+            message="Vous n'êtes pas le gérant de ce salon.",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+
     return SalonPhoto.objects.create(salon=salon, image=image_file, is_cover=is_cover)
