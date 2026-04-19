@@ -25,7 +25,8 @@ ALLOWED_HOSTS: list[str] = []
 
 # API Security Config
 API_KEY = os.environ.get("API_KEY", "care-plan-secret-key-2026")
-ALLOWED_APP_ORIGINS = ["CLIENT_APP", "STAFF_APP"]
+allowed_origins = os.environ.get("ALLOWED_APP_ORIGINS", "CLIENT_APP,STAFF_APP")
+ALLOWED_APP_ORIGINS = [origin.strip() for origin in allowed_origins.split(",") if origin.strip()]
 
 AUTH_USER_MODEL: str = "accounts.User"
 
