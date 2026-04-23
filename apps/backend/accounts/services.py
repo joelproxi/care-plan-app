@@ -2,6 +2,7 @@ import random
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from core.enums import ErrorCode
@@ -52,7 +53,7 @@ def start_auth(phone_number: str, app_origin: str, **kwargs) -> dict:
         if not first_name or not last_name:
             raise AppAPIException(
                 ErrorCode.VALIDATION_ERROR,
-                message="Le prénom et le nom sont requis pour la première inscription.",
+                message=_("Le prénom et le nom sont requis pour la première inscription."),
             )
 
         user = User(phone_number=phone_number, first_name=first_name, last_name=last_name)

@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
@@ -10,7 +12,6 @@ from core.responses import ErrorResponse, SuccessResponse
 from .models import OTPCode
 from .serializers import AuthStartSerializer, VerifyOTPSerializer
 from .services import start_auth, verify_otp_and_generate_tokens
-from drf_spectacular.utils import extend_schema, OpenApiTypes
 
 
 class AuthStartView(APIView):
@@ -104,7 +105,7 @@ class DebugLastOTPView(APIView):
         if not phone_number:
             return ErrorResponse(
                 error_code=ErrorCode.VALIDATION_ERROR,
-                message="Le paramètre phone_number est requis.",
+                message=_("Le paramètre phone_number est requis."),
             )
 
         otp = (

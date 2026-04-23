@@ -46,7 +46,7 @@ class Service(BaseModel):
         ServiceCategory, on_delete=models.RESTRICT, related_name="services"
     )
     name: CharField = models.CharField(max_length=200, verbose_name="Nom de la prestation")
-    description: CharField = models.TextField(blank=True, verbose_name="Détails de la prestation")
+    description: TextField = models.TextField(blank=True, verbose_name="Détails de la prestation")
 
     price: DecimalField = models.DecimalField(
         max_digits=10,

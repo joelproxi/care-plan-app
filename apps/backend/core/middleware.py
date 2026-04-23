@@ -17,9 +17,9 @@ class APISecurityMiddleware:
         # Exemptions
         path = request.path
         if (
-            path.startswith("/admin/") 
-            or path.startswith("/static/") 
-            or path.startswith("/api/docs/") 
+            path.startswith("/admin/")
+            or path.startswith("/static/")
+            or path.startswith("/api/docs/")
             or path.startswith("/api/schema/")
         ):
             return self.get_response(request)
@@ -28,22 +28,40 @@ class APISecurityMiddleware:
         api_key = request.headers.get("X-Api-Key")
         if not api_key:
             return JsonResponse(
-                {"success": False, "error": {"code": ErrorCode.MISSING_API_KEY.value, "message": ErrorCode.MISSING_API_KEY.default_message}}, 
-                status=403
+                {
+                    "success": False,
+                    "error": {
+                        "code": ErrorCode.MISSING_API_KEY.value,
+                        "message": str(ErrorCode.MISSING_API_KEY.default_message),
+                    },
+                },
+                status=403,
             )
 
         if api_key != settings.API_KEY:
             return JsonResponse(
-                {"success": False, "error": {"code": ErrorCode.INVALID_API_KEY.value, "message": ErrorCode.INVALID_API_KEY.default_message}}, 
-                status=403
+                {
+                    "success": False,
+                    "error": {
+                        "code": ErrorCode.INVALID_API_KEY.value,
+                        "message": str(ErrorCode.INVALID_API_KEY.default_message),
+                    },
+                },
+                status=403,
             )
 
         # Check App Origin
         app_origin = request.headers.get("X-App-Origin")
         if not app_origin or app_origin not in settings.ALLOWED_APP_ORIGINS:
             return JsonResponse(
-                {"success": False, "error": {"code": ErrorCode.MISSING_APP_ORIGIN.value, "message": ErrorCode.MISSING_APP_ORIGIN.default_message}}, 
-                status=403
+                {
+                    "success": False,
+                    "error": {
+                        "code": ErrorCode.MISSING_APP_ORIGIN.value,
+                        "message": str(ErrorCode.MISSING_APP_ORIGIN.default_message),
+                    },
+                },
+                status=403,
             )
 
         # Logic passed

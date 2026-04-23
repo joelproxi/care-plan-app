@@ -5,6 +5,11 @@ from django.db.models import BooleanField, DateTimeField, UUIDField
 
 
 class BaseModel(models.Model):
+    objects = models.Manager()
+
+    class DoesNotExist(Exception):
+        pass
+
     id: UUIDField = UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     created_at: DateTimeField = DateTimeField(auto_now_add=True)
     updated_at: DateTimeField = DateTimeField(auto_now=True)

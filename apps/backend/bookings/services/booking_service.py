@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from django.utils.timezone import make_aware
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import ClientProfile
 from bookings.enums import AppointmentStatus
@@ -41,7 +42,7 @@ def create_appointment(
     except ValueError:
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS.",
+            message=_("Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS."),
         )
 
     # 1. Obtenir les disponibilités à cette date avec le slot_service
@@ -57,7 +58,7 @@ def create_appointment(
 
     if not target_slot:
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, message="Ce créneau n'est plus disponible."
+            ErrorCode.VALIDATION_ERROR, message=_("Ce créneau n'est plus disponible.")
         )
 
     # 3. Assigner le staff
@@ -65,7 +66,7 @@ def create_appointment(
     if not available_staff_ids:
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Aucun collaborateur n'est disponible pour ce créneau.",
+            message=_("Aucun collaborateur n'est disponible pour ce créneau."),
         )
 
     if target_staff:
@@ -115,7 +116,7 @@ def create_appointment(
             appointment.save()
             raise AppAPIException(
                 ErrorCode.VALIDATION_ERROR,
-                message="Le paiement Mobile Money a échoué. La réservation est annulée.",
+                message=_("Le paiement Mobile Money a échoué. La réservation est annulée."),
             )
 
     # 7. Notifications (Synchrone pour MVP)

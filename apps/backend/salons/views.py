@@ -1,4 +1,6 @@
 from django.core.exceptions import ObjectDoesNotExist
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
@@ -10,7 +12,6 @@ from core.responses import ErrorResponse, SuccessResponse
 from .models import Salon
 from .serializers import CreateSalonSerializer, SalonSerializer
 from .services import create_salon
-from drf_spectacular.utils import extend_schema
 
 
 class SalonListCreateView(APIView):
@@ -44,7 +45,7 @@ class SalonListCreateView(APIView):
         except ObjectDoesNotExist:
             return ErrorResponse(
                 error_code=ErrorCode.PERMISSION_DENIED,
-                message="Vous n'avez pas de profil professionnel.",
+                message=_("Vous n'avez pas de profil professionnel."),
                 status_code=status.HTTP_403_FORBIDDEN,
             )
 
@@ -86,6 +87,6 @@ class SalonDetailView(APIView):
         except Salon.DoesNotExist:
             return ErrorResponse(
                 error_code=ErrorCode.NOT_FOUND,
-                message="Ce salon n'existe pas ou est désactivé.",
+                message=_("Ce salon n'existe pas ou est désactivé."),
                 status_code=status.HTTP_404_NOT_FOUND,
             )

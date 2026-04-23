@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from django.utils.timezone import make_aware
+from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 
 from accounts.models import User
@@ -28,28 +29,29 @@ def reschedule_appointment(
     """
     try:
         appointment = Appointment.objects.get(id=appointment_id)
-    except Appointment.DoesNotExist: # type: ignore[unresolved-attribute]
+    except Appointment.DoesNotExist:  # type: ignore[unresolved-attribute]
         raise AppAPIException(
             ErrorCode.NOT_FOUND,
-            message="Rendez-vous introuvable.",
+            message=_("Rendez-vous introuvable."),
             status_code=status.HTTP_404_NOT_FOUND,
         )
 
     # 1. Vérification des permissions
     is_client = hasattr(user, "client_profile") and appointment.client == user.client_profile
     is_salon_owner = (
-        hasattr(user, "professional_profile") and appointment.salon.owner == user.professional_profile
+        hasattr(user, "professional_profile")
+        and appointment.salon.owner == user.professional_profile
     )
     is_staff = (
-        hasattr(user, "professional_profile") 
-        and appointment.staff 
+        hasattr(user, "professional_profile")
+        and appointment.staff
         and appointment.staff.profile == user.professional_profile
     )
 
     if not (is_client or is_salon_owner or is_staff):
         raise AppAPIException(
             ErrorCode.PERMISSION_DENIED,
-            message="Vous n'êtes pas autorisé à reporter ce rendez-vous.",
+            message=_("Vous n'êtes pas autorisé à reporter ce rendez-vous."),
             status_code=status.HTTP_403_FORBIDDEN,
         )
 
@@ -74,7 +76,7 @@ def reschedule_appointment(
     except ValueError:
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS.",
+            message=_("Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS."),
         )
 
     # 4. Vérifier la dispo
@@ -82,7 +84,9 @@ def reschedule_appointment(
     # Dans un système simpliste, on vérifie juste les dispo globales. S'il n'y a qu'un staff, le créneau initial apparait indisponible.
     # Comme alternative, on peut temporairement détacher le rdv ou inclure une logique d'exclusion dans get_available_slots.
     # Pour le MVP, on suppose que si on reporte à un AUTRE horaire, ce n'est pas confictuel avec l'actuel.
-    slots = get_available_slots(appointment.salon, appointment.service, target_date, new_target_staff)
+    slots = get_available_slots(
+        appointment.salon, appointment.service, target_date, new_target_staff
+    )
 
     time_str = target_time.strftime("%H:%M:%S")
     target_slot = None
@@ -94,7 +98,7 @@ def reschedule_appointment(
     if not target_slot:
         # Note: Si la cible "fusionne" avec l'horaire actuel, on devrait l'autoriser, mais passons.
         raise AppAPIException(
-            ErrorCode.VALIDATION_ERROR, message="Ce nouveau créneau n'est pas disponible."
+            ErrorCode.VALIDATION_ERROR, message=_("Ce nouveau créneau n'est pas disponible.")
         )
 
     # 5. Assignation du staff
@@ -102,7 +106,7 @@ def reschedule_appointment(
     if not available_staff_ids:
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Aucun collaborateur n'est disponible pour ce créneau.",
+            message=_("Aucun collaborateur n'est disponible pour ce créneau."),
         )
 
     if new_target_staff:
@@ -110,11 +114,13 @@ def reschedule_appointment(
     else:
         assigned_staff_id = random.choice(available_staff_ids)
 
-    assigned_staff = SalonStaff.objects.get(id=assigned_staff_id) # type: ignore[unresolved-attribute]
+    assigned_staff = SalonStaff.objects.get(id=assigned_staff_id)  # type: ignore[unresolved-attribute]
 
     # 6. Mise à jour de l'enregistrement
     appointment.start_time = start_time_aware
-    appointment.end_time = start_time_aware + timedelta(minutes=appointment.service.duration_in_minutes)
+    appointment.end_time = start_time_aware + timedelta(
+        minutes=appointment.service.duration_in_minutes
+    )
     appointment.staff = assigned_staff
     # On garantit qu'il est en statut confirmé (cas où on reporte un PENDING et on force la conf ?)
     # Pour le MVP on laisse le statut tel quel (souvent CONFIRMED)

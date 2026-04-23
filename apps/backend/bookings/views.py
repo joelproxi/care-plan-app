@@ -1,4 +1,6 @@
 from django.core.exceptions import ObjectDoesNotExist
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
@@ -19,7 +21,6 @@ from .services.booking_service import create_appointment
 from .services.cancellation_service import cancel_appointment
 from .services.reschedule_service import reschedule_appointment
 from .services.slot_service import get_available_slots
-from drf_spectacular.utils import extend_schema, OpenApiTypes
 
 
 class AvailableSlotsView(APIView):
@@ -47,13 +48,13 @@ class AvailableSlotsView(APIView):
         except ObjectDoesNotExist:
             return ErrorResponse(
                 error_code=ErrorCode.NOT_FOUND,
-                message="Salon ou Service introuvable.",
+                message=_("Salon ou Service introuvable."),
             )
 
         if service.salon_id != salon.id:
             return ErrorResponse(
                 error_code=ErrorCode.VALIDATION_ERROR,
-                message="Ce service n'appartient pas à ce salon.",
+                message=_("Ce service n'appartient pas à ce salon."),
             )
 
         staff = None
@@ -62,7 +63,7 @@ class AvailableSlotsView(APIView):
                 staff = SalonStaff.objects.get(id=staff_id, salon=salon)
             except SalonStaff.DoesNotExist:
                 return ErrorResponse(
-                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable dans ce salon."
+                    error_code=ErrorCode.NOT_FOUND, message=_("Employé introuvable dans ce salon.")
                 )
 
         slots = get_available_slots(salon, service, target_date, staff)
@@ -88,7 +89,7 @@ class AppointmentActionView(APIView):
         except ObjectDoesNotExist:
             return ErrorResponse(
                 error_code=ErrorCode.PERMISSION_DENIED,
-                message="Vous devez avoir un profil Client pour réserver.",
+                message=_("Vous devez avoir un profil Client pour réserver."),
                 status_code=status.HTTP_403_FORBIDDEN,
             )
 
@@ -104,7 +105,7 @@ class AppointmentActionView(APIView):
         if service.salon_id != salon.id:
             return ErrorResponse(
                 error_code=ErrorCode.VALIDATION_ERROR,
-                message="Ce service n'appartient pas à ce salon.",
+                message=_("Ce service n'appartient pas à ce salon."),
             )
 
         staff = None
@@ -114,7 +115,7 @@ class AppointmentActionView(APIView):
                 staff = SalonStaff.objects.get(id=staff_id, salon=salon)
             except SalonStaff.DoesNotExist:
                 return ErrorResponse(
-                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable dans ce salon."
+                    error_code=ErrorCode.NOT_FOUND, message=_("Employé introuvable dans ce salon.")
                 )
 
         appt = create_appointment(
@@ -156,7 +157,7 @@ class CancelAppointmentView(APIView):
 
         return SuccessResponse(
             data=AppointmentSerializer(appt).data,
-            message="Rendez-vous annulé avec succès.",
+            message=_("Rendez-vous annulé avec succès."),
         )
 
 
@@ -177,10 +178,10 @@ class RescheduleAppointmentView(APIView):
         target_staff = None
         if staff_id:
             try:
-                target_staff = SalonStaff.objects.get(id=staff_id) # type: ignore[unresolved-attribute]
-            except SalonStaff.DoesNotExist: # type: ignore[unresolved-attribute]
+                target_staff = SalonStaff.objects.get(id=staff_id)  # type: ignore[unresolved-attribute]
+            except SalonStaff.DoesNotExist:  # type: ignore[unresolved-attribute]
                 return ErrorResponse(
-                    error_code=ErrorCode.NOT_FOUND, message="Employé introuvable."
+                    error_code=ErrorCode.NOT_FOUND, message=_("Employé introuvable.")
                 )
 
         appt = reschedule_appointment(
@@ -192,5 +193,5 @@ class RescheduleAppointmentView(APIView):
 
         return SuccessResponse(
             data=AppointmentSerializer(appt).data,
-            message="Rendez-vous reporté avec succès.",
+            message=_("Rendez-vous reporté avec succès."),
         )

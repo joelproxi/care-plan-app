@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import Optional
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 
 from accounts.models import ProfessionalProfile, ProfessionalType
@@ -26,7 +27,7 @@ def create_salon(
     if owner.type != ProfessionalType.SALON_OWNER:
         raise AppAPIException(
             ErrorCode.PERMISSION_DENIED,
-            message="Vous devez être un propriétaire de salon pour effectuer cette action.",
+            message=_("Vous devez être un propriétaire de salon pour effectuer cette action."),
             status_code=status.HTTP_403_FORBIDDEN,
         )
 
@@ -58,20 +59,20 @@ def add_staff_to_salon(
     if salon.owner != owner:
         raise AppAPIException(
             ErrorCode.PERMISSION_DENIED,
-            message="Vous n'êtes pas le gérant de ce salon.",
+            message=_("Vous n'êtes pas le gérant de ce salon."),
             status_code=status.HTTP_403_FORBIDDEN,
         )
 
     if staff.type != ProfessionalType.STAFF:
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Le profil doit être de type STAFF.",
+            message=_("Le profil doit être de type STAFF."),
         )
 
     if SalonStaff.objects.filter(salon=salon, staff=staff).exists():
         raise AppAPIException(
             ErrorCode.VALIDATION_ERROR,
-            message="Cet employé est déjà rattaché à ce salon.",
+            message=_("Cet employé est déjà rattaché à ce salon."),
         )
 
     return SalonStaff.objects.create(salon=salon, staff=staff)
@@ -87,7 +88,7 @@ def add_photo_to_salon(
     if salon.owner != owner:
         raise AppAPIException(
             ErrorCode.PERMISSION_DENIED,
-            message="Vous n'êtes pas le gérant de ce salon.",
+            message=_("Vous n'êtes pas le gérant de ce salon."),
             status_code=status.HTTP_403_FORBIDDEN,
         )
 

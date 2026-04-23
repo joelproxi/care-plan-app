@@ -1,0 +1,196 @@
+# English translations for Substancia.
+# Copyright (C) 2026 Substancia
+# This file is distributed under the same license as the Substancia package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Substancia 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-19 10:00+0100\n"
+"PO-Revision-Date: 2026-04-19 10:00+0100\n"
+"Last-Translator: Substancia Team\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ============================================================
+# core/enums.py — SuccessMessage
+# ============================================================
+
+msgid "Opération réussie"
+msgstr "Operation successful"
+
+msgid "Utilisateur enregistré avec succès. Un code OTP a été envoyé."
+msgstr "User registered successfully. An OTP code has been sent."
+
+msgid "Un nouveau code OTP a été envoyé à votre numéro de téléphone."
+msgstr "A new OTP code has been sent to your phone number."
+
+msgid "Code vérifié avec succès."
+msgstr "Code verified successfully."
+
+# ============================================================
+# core/enums.py — ErrorCode.default_message
+# ============================================================
+
+msgid "Erreur de validation des données."
+msgstr "Data validation error."
+
+msgid "Ce numéro de téléphone est déjà enregistré."
+msgstr "This phone number is already registered."
+
+msgid "Aucun utilisateur trouvé avec ces informations."
+msgstr "No user found with this information."
+
+msgid "Le code OTP fourni est invalide ou déjà utilisé."
+msgstr "The OTP code provided is invalid or already used."
+
+msgid "Ce code OTP a expiré."
+msgstr "This OTP code has expired."
+
+msgid "Clé API manquante dans les headers."
+msgstr "API key missing in headers."
+
+msgid "Clé API invalide ou non autorisée."
+msgstr "Invalid or unauthorized API key."
+
+msgid "Origine de l'application (X-App-Origin) manquante."
+msgstr "Application origin (X-App-Origin) missing."
+
+msgid "Échec de l'authentification."
+msgstr "Authentication failed."
+
+msgid "La ressource demandée est introuvable."
+msgstr "The requested resource was not found."
+
+msgid "La méthode n'est pas autorisée."
+msgstr "Method not allowed."
+
+msgid "Une erreur interne du serveur est survenue."
+msgstr "An internal server error occurred."
+
+msgid "Vous n'avez pas la permission d'effectuer cette action."
+msgstr "You do not have permission to perform this action."
+
+msgid "Trop de requêtes, veuillez réessayer plus tard."
+msgstr "Too many requests, please try again later."
+
+msgid "Une erreur s'est produite."
+msgstr "An error occurred."
+
+# ============================================================
+# accounts/services.py
+# ============================================================
+
+msgid "Le prénom et le nom sont requis pour la première inscription."
+msgstr "First name and last name are required for initial registration."
+
+# ============================================================
+# accounts/views.py
+# ============================================================
+
+msgid "Le paramètre phone_number est requis."
+msgstr "The phone_number parameter is required."
+
+# ============================================================
+# salons/views.py
+# ============================================================
+
+msgid "Vous n'avez pas de profil professionnel."
+msgstr "You do not have a professional profile."
+
+msgid "Ce salon n'existe pas ou est désactivé."
+msgstr "This salon does not exist or is deactivated."
+
+# ============================================================
+# salons/services.py
+# ============================================================
+
+msgid "Vous devez être un propriétaire de salon pour effectuer cette action."
+msgstr "You must be a salon owner to perform this action."
+
+msgid "Vous n'êtes pas le gérant de ce salon."
+msgstr "You are not the manager of this salon."
+
+msgid "Le profil doit être de type STAFF."
+msgstr "The profile must be of type STAFF."
+
+msgid "Cet employé est déjà rattaché à ce salon."
+msgstr "This employee is already assigned to this salon."
+
+# ============================================================
+# services/services.py
+# ============================================================
+
+msgid "Seuls les gérants peuvent ajouter des prestations au salon."
+msgstr "Only salon managers can add services to the salon."
+
+msgid "Cette catégorie n'existe pas ou est inactive."
+msgstr "This category does not exist or is inactive."
+
+msgid "Une prestation avec ce nom existe déjà pour ce salon."
+msgstr "A service with this name already exists for this salon."
+
+# ============================================================
+# bookings/views.py
+# ============================================================
+
+msgid "Salon ou Service introuvable."
+msgstr "Salon or Service not found."
+
+msgid "Ce service n'appartient pas à ce salon."
+msgstr "This service does not belong to this salon."
+
+msgid "Employé introuvable dans ce salon."
+msgstr "Employee not found in this salon."
+
+msgid "Vous devez avoir un profil Client pour réserver."
+msgstr "You must have a Client profile to make a booking."
+
+msgid "Rendez-vous annulé avec succès."
+msgstr "Appointment cancelled successfully."
+
+msgid "Employé introuvable."
+msgstr "Employee not found."
+
+msgid "Rendez-vous reporté avec succès."
+msgstr "Appointment rescheduled successfully."
+
+# ============================================================
+# bookings/services/booking_service.py
+# ============================================================
+
+msgid "Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS."
+msgstr "Invalid date format. Use YYYY-MM-DD HH:MM:SS."
+
+msgid "Ce créneau n'est plus disponible."
+msgstr "This time slot is no longer available."
+
+msgid "Aucun collaborateur n'est disponible pour ce créneau."
+msgstr "No staff member is available for this time slot."
+
+msgid "Le paiement Mobile Money a échoué. La réservation est annulée."
+msgstr "Mobile Money payment failed. The booking has been cancelled."
+
+# ============================================================
+# bookings/services/cancellation_service.py
+# ============================================================
+
+msgid "Rendez-vous introuvable."
+msgstr "Appointment not found."
+
+msgid "Vous n'êtes pas autorisé à annuler ce rendez-vous."
+msgstr "You are not authorized to cancel this appointment."
+
+# ============================================================
+# bookings/services/reschedule_service.py
+# ============================================================
+
+msgid "Vous n'êtes pas autorisé à reporter ce rendez-vous."
+msgstr "You are not authorized to reschedule this appointment."
+
+msgid "Ce nouveau créneau n'est pas disponible."
+msgstr "This new time slot is not available."
